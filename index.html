@@ -672,13 +672,12 @@
       { col:'v1nd4LjyAdJr6tnGoVle', title:'Frecuencia de uso',
         sub:'¿Con qué frecuencia utilizas productos de cuidado facial o sigues una rutina de belleza en tu día a día?',
         type:'stackedbar', pairEnd:true,
+        fixedOrder:['Diariamente','Ocasional','Habitual','Ninguna'],
         colorMap:{
-          'A diario':'#0F1729',
-          'Varias veces a la semana':'#E0253F',
-          'Una vez a la semana':'#E9455B',
-          'Ocasionalmente':'#375395',
-          'Nunca':'#B51A03',
-          'Casi nunca':'#B51A03'
+          'Diariamente':'#0F1729',
+          'Habitual':'#375395',
+          'Ocasional':'#E9455B',
+          'Ninguna':'#B51A03'
         } },
 
       // 5. rating — Experiencia global → score (1-10) with 7.5 benchmark, SOLO full width
@@ -704,28 +703,23 @@
       { col:'nv1c7Qcz3EI7x46vosUT', title:'Valor "Made in Korea"',
         sub:'Pensando en tu rutina de belleza, ¿Cuánto influye en tu decisión de compra el hecho de que una marca destaque el valor "Made in Korea" (Cosmética Coreana)?',
         type:'stackedbar', pairEnd:true,
+        fixedOrder:['Influye positivamente, me transmite confianza y está en tendencia','Influye totalmente, busco activamente productos coreanos por su innovación','No influye en absoluto en mi decisión','Me resulta indiferente, me fijo más en los ingredientes o en el precio'],
         colorMap:{
-          'Mucho':'#0F1729',
-          'Bastante':'#E0253F',
-          'Algo':'#E9455B',
-          'Poco':'#375395',
-          'Nada':'#B51A03'
+          'Influye positivamente, me transmite confianza y está en tendencia':'#0F1729',
+          'Influye totalmente, busco activamente productos coreanos por su innovación':'#375395',
+          'No influye en absoluto en mi decisión':'#B51A03',
+          'Me resulta indiferente, me fijo más en los ingredientes o en el precio':'#E9455B'
         } },
 
       // 10. simple — ¿Has realizado alguna compra? → stackedbar (solo full width)
       { col:'F3nD3eg2P1BqXimll2Um', title:'Compra en el pop-up',
         sub:'Respecto a la tienda de la Pop-Up de Iroha ¿Has realizado alguna compra?',
         type:'stackedbar',
+        fixedOrder:['No tengo intención de comprar por el momento','Sí, ya he comprado algún producto','No, pero planeo buscarlos en tiendas físicas u online más adelante'],
         colorMap:{
+          'No tengo intención de comprar por el momento':'#B51A03',
           'Sí, ya he comprado algún producto':'#0F1729',
-          'Si, ya he comprado algún producto':'#0F1729',
-          'Si, ya he comprado algun producto':'#0F1729',
-          'No, pero pienso volver para comprar':'#E9455B',
-          'No, pero pienso volver para comprar algún producto':'#E9455B',
-          'No, todavía no me lo he planteado':'#FBDBDF',
-          'No, todavia no me lo he planteado':'#FBDBDF',
-          'No, no me ha interesado':'#B51A03',
-          'No, no me interesan los productos':'#B51A03'
+          'No, pero planeo buscarlos en tiendas físicas u online más adelante':'#375395'
         } },
 
       // 11. rating — Recomendación → NPS (solo full width)
@@ -829,10 +823,20 @@
       const canvas=document.getElementById(id);if(!canvas)return;
       const total=data.reduce((a,b)=>a+b,0);
       const CD=chartDefaults();const c=getChartColors();
+      const ctx2d=canvas.getContext('2d');
+      const barW=canvas.offsetWidth||600;
+      function mkGrad(col){
+        if(!col||col[0]!=='#'||col.length<7)return col;
+        const r=parseInt(col.slice(1,3),16),g=parseInt(col.slice(3,5),16),b=parseInt(col.slice(5,7),16);
+        const gr=ctx2d.createLinearGradient(0,0,barW,0);
+        gr.addColorStop(0,`rgba(${Math.min(255,r+90)},${Math.min(255,g+90)},${Math.min(255,b+90)},1)`);
+        gr.addColorStop(1,col);
+        return gr;
+      }
       const datasets=labels.map((lbl,i)=>({
         label:lbl,
         data:[data[i]||0],
-        backgroundColor:colors[i]||VARIETY_COLORS[i%VARIETY_COLORS.length],
+        backgroundColor:mkGrad(colors[i]||VARIETY_COLORS[i%VARIETY_COLORS.length]),
         borderRadius:6,
         borderSkipped:false,
       }));
